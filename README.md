@@ -35,7 +35,7 @@ console.log(ws.alerts[0].toString());
 
 ## Parser options
 
-`WorldState.build(json, deps)` and `new WorldState(data, deps)` accept an optional dependency object:
+`WorldState.build(json, deps)` and `new WorldState(data, deps)` accept an optional dependency object. `build` accepts either the raw JSON string or an already parsed object:
 
 | Option | Description |
 | --- | --- |

@@ -44,5 +44,21 @@ describe('Fissure', () => {
       expect(fissure.isTau).to.equal(false);
       expect(fissure.seed).to.be.undefined;
     });
+
+    it('should parse void storm entries without mission type or modifier', () => {
+      const storm = new Fissure(
+        {
+          _id: { $id: 'storm-test' },
+          Node: 'SolNode20',
+          ActiveMissionTier: 'VoidT5',
+          Activation: { $date: { $numberLong: '1767225600000' } },
+          Expiry: { $date: { $numberLong: '1767229200000' } },
+        } as unknown as RawFissure,
+        { locale: 'en' }
+      );
+      expect(storm.isStorm).to.equal(true);
+      expect(storm.region).to.be.undefined;
+      expect(storm.isTau).to.equal(false);
+    });
   });
 });

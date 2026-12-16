@@ -23,9 +23,9 @@ const TAU_REGION_ID = 27;
 
 export interface RawFissure extends BaseContentObject {
   Node: string;
-  MissionType: string;
-  Modifier: string;
-  ActiveMissionTier: string;
+  MissionType?: string;
+  Modifier?: string;
+  ActiveMissionTier?: string;
   Activation: ContentTimestamp;
   Expiry: ContentTimestamp;
   Hard?: boolean;
@@ -144,12 +144,11 @@ export class Fissure extends WorldStateObject {
 
     this.nodeKey = node(data.Node);
 
-    this.tier = fissureModifier(
-      data.Modifier || data.ActiveMissionTier,
-      locale
-    );
+    const tierKey = data.Modifier || data.ActiveMissionTier || '';
 
-    this.tierNum = fissureTier(data.Modifier || data.ActiveMissionTier, locale);
+    this.tier = fissureModifier(tierKey, locale);
+
+    this.tierNum = fissureTier(tierKey, locale);
 
     this.activation = parseDate(data.Activation);
 
