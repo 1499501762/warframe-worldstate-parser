@@ -2,6 +2,7 @@ import type { Locale } from 'warframe-worldstate-data';
 import type { SortieData } from 'warframe-worldstate-data/types';
 
 import type { KuvaLogEntry } from './KuvaLogEntry';
+import type { WorldStateExtension } from './WorldStateExtension';
 
 /**
  * Minimal response shape used by optional external lookups.
@@ -50,6 +51,11 @@ export interface Dependency {
    * Skip optional external job-reward lookups while parsing.
    */
   skipJobLookups?: boolean;
+
+  /**
+   * Custom parsers applied after the built-in parsing.
+   */
+  extensions?: WorldStateExtension[];
 
   /**
    * Sentint Data for parsing

@@ -235,6 +235,11 @@ export class WorldState {
   nodeOverrides?: RawNodeOverride[];
 
   /**
+   * The raw worldstate payload this object was parsed from (not enumerable)
+   */
+  raw?: InitialWorldState;
+
+  /**
    * The in-game news
    */
   @IsArray()
@@ -558,6 +563,13 @@ export class WorldState {
       ...deps,
     };
 
+    Object.defineProperty(this, 'raw', {
+      value: data,
+      enumerable: false,
+      configurable: true,
+      writable: false,
+    });
+
     this.timestamp = new Date(data.Time * 1000);
 
     this.buildLabel = data.BuildLabel;
@@ -707,6 +719,12 @@ export class WorldState {
     );
 
     this.clanWeeklyInitiative = clanWeeklyInitiative?.[0];
+
+    for (const extension of deps.extensions ?? []) {
+      if (!extension?.key || typeof extension.parse !== 'function') continue;
+      (this as unknown as Record<string, unknown>)[extension.key] =
+        extension.parse(data as unknown as Record<string, unknown>, deps);
+    }
   }
 }
 

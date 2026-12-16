@@ -41,6 +41,77 @@ describe('WorldState', () => {
   });
 });
 
+describe('WorldState extensions', () => {
+  const minimalRaw = {
+    Time: 0,
+    BuildLabel: 'test-build',
+    Events: [],
+    Goals: [],
+    Alerts: [],
+    Sorties: [],
+    LiteSorties: [],
+    SyndicateMissions: [],
+    ActiveMissions: [],
+    VoidStorms: [],
+    GlobalUpgrades: [],
+    FlashSales: [],
+    Invasions: [],
+    BadlandNodes: [],
+    VoidTraders: [],
+    DailyDeals: [],
+    PVPChallengeInstances: [],
+    PersistentEnemies: [],
+    ProjectPct: [],
+    PrimeVaultTraders: [],
+    EndlessXpSchedule: [],
+    KnownCalendarSeasons: [],
+    Conquests: [],
+    Descents: [],
+    WeeklyVaultBonusRewards: [],
+    Tmp: '{}',
+  };
+
+  it('applies custom extensions and exposes the raw payload', () => {
+    const raw = { ...minimalRaw };
+    const worldState = new WorldState(raw as unknown as InitialWorldState, {
+      locale: 'en',
+      logger: { debug: () => {} },
+      extensions: [
+        {
+          key: 'custom',
+          parse: (data) => `${String(data.BuildLabel)}!`,
+        },
+      ],
+    });
+
+    expect((worldState as unknown as Record<string, unknown>).custom).to.equal(
+      'test-build!'
+    );
+    expect(worldState.raw).to.equal(raw);
+    expect(Object.keys(worldState)).to.not.include('raw');
+  });
+
+  it('ignores malformed extensions', () => {
+    const worldState = new WorldState(
+      { ...minimalRaw } as unknown as InitialWorldState,
+      {
+        locale: 'en',
+        logger: { debug: () => {} },
+        extensions: [
+          { key: '', parse: () => 1 },
+          {
+            key: 'skipped',
+            parse: undefined as unknown as () => number,
+          },
+        ],
+      }
+    );
+
+    expect((worldState as unknown as Record<string, unknown>).skipped).to.be
+      .undefined;
+  });
+});
+
 describe('WorldStateObject', () => {
   describe('#constructor()', () => {
     it('requires some data', () => {
