@@ -41,7 +41,7 @@ console.log(ws.alerts[0].toString());
 | --- | --- |
 | `locale` | Locale used for translated names (default `'en'`). |
 | `logger` | Object with a `debug(message)` method. |
-| `now` | Function returning the current time in milliseconds; defaults to `Date.now`. |
+| `now` | Function returning the current time in milliseconds, used when building time-based fields; defaults to `Date.now`. |
 | `fetch` | Fetch implementation used for optional external job-reward lookups. |
 | `apiBaseUrl` | Base URL for the drops API used by those lookups. |
 | `skipJobLookups` | Set to `true` to skip those optional lookups entirely. |
