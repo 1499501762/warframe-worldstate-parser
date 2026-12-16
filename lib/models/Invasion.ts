@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsInt,
   IsNumber,
+  IsOptional,
   IsString,
   ValidateNested,
 } from 'class-validator';
@@ -18,11 +19,16 @@ import {
 import type { Dependency } from '@/supporting';
 
 import { type RawReward, Reward } from './Reward';
-import { type BaseContentObject, WorldStateObject } from './WorldStateObject';
+import {
+  type BaseContentObject,
+  type Identifier,
+  WorldStateObject,
+} from './WorldStateObject';
 
 export interface RawInvasion extends BaseContentObject {
   Node: string;
   LocTag: string;
+  ChainID?: Identifier;
   DefenderMissionInfo: { faction: string; seed?: number };
   AttackerReward: RawReward;
   DefenderReward: RawReward;
@@ -79,6 +85,13 @@ export class Invasion extends WorldStateObject {
    */
   @IsString()
   desc: string;
+
+  /**
+   * Identifier of the invasion chain this entry belongs to, if present
+   */
+  @IsOptional()
+  @IsString()
+  chainId?: string;
 
   /**
    * Invasion attacker
@@ -147,6 +160,8 @@ export class Invasion extends WorldStateObject {
     this.nodeKey = node(data.Node);
 
     this.desc = languageString(data.LocTag, locale);
+
+    this.chainId = data.ChainID?.$oid || data.ChainID?.$id;
 
     this.attacker = {
       reward: Object.keys(data?.AttackerReward || {})?.length

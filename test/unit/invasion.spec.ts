@@ -41,5 +41,13 @@ describe('Invasion', () => {
       i.count = 5;
       expect(i.isAttackerWinning).to.be.true;
     });
+
+    it('should expose the invasion chain id', () => {
+      const invasion = new Invasion({
+        ...testData,
+        ChainID: { $oid: 'chain-1' },
+      });
+      expect(invasion.chainId).to.equal('chain-1');
+    });
   });
 });
