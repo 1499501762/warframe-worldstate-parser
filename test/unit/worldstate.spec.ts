@@ -110,6 +110,24 @@ describe('WorldState extensions', () => {
     expect((worldState as unknown as Record<string, unknown>).skipped).to.be
       .undefined;
   });
+
+  it('should accept a parsed object in build', async () => {
+    const worldState = await WorldState.build(
+      { ...minimalRaw } as unknown as InitialWorldState,
+      { locale: 'en', logger: { debug: () => {} }, skipJobLookups: true }
+    );
+    expect(worldState.buildLabel).to.equal('test-build');
+  });
+
+  it('should ignore news entries without messages', () => {
+    expect(
+      () =>
+        new WorldState(
+          { ...minimalRaw, Events: [{}] } as unknown as InitialWorldState,
+          { locale: 'en', logger: { debug: () => {} } }
+        )
+    ).to.not.throw();
+  });
 });
 
 describe('WorldStateObject', () => {

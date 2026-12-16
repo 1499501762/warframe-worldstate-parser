@@ -528,16 +528,20 @@ export class WorldState {
    * Generates the worldstate json as a string into usable objects
    */
   static async build(
-    json: string,
+    json: string | InitialWorldState,
     deps: Dependency = defaultDeps
   ): Promise<WorldState> {
-    if (typeof json !== 'string') {
+    let data: InitialWorldState;
+    if (typeof json === 'string') {
+      data = JSON.parse(json);
+    } else if (json && typeof json === 'object') {
+      data = json;
+    } else {
       throw new TypeError(
-        `json needs to be a string, provided ${typeof json} : ${JSON.stringify(json)}`
+        `json needs to be a string or an object, provided ${typeof json} : ${JSON.stringify(json)}`
       );
     }
 
-    const data = JSON.parse(json);
     const ws = new WorldState(data, deps);
 
     ws.events = await parseAsyncArray<WorldEvent, RawWorldEvent>(
@@ -582,7 +586,7 @@ export class WorldState {
       News,
       safeArray<RawNews>(data.Events).filter(
         (e) =>
-          typeof e.Messages.find((msg) => msg.LanguageCode === deps.locale) !==
+          typeof e.Messages?.find((msg) => msg.LanguageCode === deps.locale) !==
           'undefined'
       ),
       deps
@@ -728,5 +732,5 @@ export class WorldState {
   }
 }
 
-export default async (json: string, deps: Dependency) =>
+export default async (json: string | InitialWorldState, deps: Dependency) =>
   WorldState.build(json, deps);
