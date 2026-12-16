@@ -48,6 +48,11 @@ export interface Dependency {
   fetch?: DependencyFetch;
 
   /**
+   * Base URL for the drops API used for optional job-reward lookups.
+   */
+  apiBaseUrl?: string;
+
+  /**
    * Skip optional external job-reward lookups while parsing.
    */
   skipJobLookups?: boolean;

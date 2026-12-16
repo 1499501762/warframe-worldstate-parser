@@ -9,7 +9,8 @@ import {
 
 import { type Identifier, WorldStateObject } from './WorldStateObject';
 
-const apiBase = process.env.API_BASE_URL || 'https://api.warframestat.us';
+const defaultApiBase =
+  process.env.API_BASE_URL || 'https://api.warframestat.us';
 const bountyRewardRegex = /(?:Tier([ABCDE])|Narmer)Table([ABC])Rewards/i;
 const ghoulRewardRegex = /GhoulBountyTable([AB])Rewards/i;
 
@@ -160,7 +161,8 @@ const getBountyRewards = async (
   raw: RawSyndicateJob,
   isVault?: boolean,
   logger: Dependency['logger'] = console,
-  fetcher: DependencyFetch = fetchProxy
+  fetcher: DependencyFetch = fetchProxy,
+  apiBaseUrl: string = defaultApiBase
 ): Promise<BountyRewardsResult> => {
   let location: string | undefined;
   let locationWRot: string | undefined;
@@ -171,7 +173,7 @@ const getBountyRewards = async (
   if (!location || !locationWRot) {
     ({ location, locationWRot } = determineLocation(i18n, raw, isVault));
   }
-  const url = `${apiBase}/drops/search/${encodeURIComponent(location!)}?grouped_by=location`;
+  const url = `${apiBaseUrl}/drops/search/${encodeURIComponent(location!)}?grouped_by=location`;
   const reply = await searchDrops(url, location!, logger, fetcher);
   const pool = reply?.[locationWRot];
   if (!pool) {
@@ -302,7 +304,8 @@ export class SyndicateJob extends WorldStateObject {
       data,
       data.isVault,
       deps.logger,
-      deps.fetch
+      deps.fetch,
+      deps.apiBaseUrl
     );
     if (result.kind === 'messages') {
       job.rewardPool = result.messages;

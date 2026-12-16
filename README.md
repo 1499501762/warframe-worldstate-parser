@@ -43,6 +43,7 @@ console.log(ws.alerts[0].toString());
 | `logger` | Object with a `debug(message)` method. |
 | `now` | Function returning the current time in milliseconds; defaults to `Date.now`. |
 | `fetch` | Fetch implementation used for optional external job-reward lookups. |
+| `apiBaseUrl` | Base URL for the drops API used by those lookups. |
 | `skipJobLookups` | Set to `true` to skip those optional lookups entirely. |
 | `kuvaData` / `sentientData` | Optional external mission and outpost data. |
 | `extensions` | Parsers applied after parsing; see below. |

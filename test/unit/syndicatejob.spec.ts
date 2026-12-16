@@ -232,6 +232,7 @@ describe('SyndicateJob', () => {
         {
           locale,
           logger,
+          apiBaseUrl: 'https://drops.example.test',
           fetch: async (url) => {
             calls.push(url);
             return { ok: true, status: 200, json: async () => cetusPool };
@@ -239,6 +240,7 @@ describe('SyndicateJob', () => {
         }
       );
       expect(calls).to.have.length(1);
+      expect(calls[0].startsWith('https://drops.example.test/')).to.equal(true);
       expect(job.rewardPool).to.deep.equal(['100X Oxium', 'Redirection']);
     });
   });
