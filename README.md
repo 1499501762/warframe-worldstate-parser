@@ -33,6 +33,40 @@ const ws = await WorldStateParser(worldstateData);
 console.log(ws.alerts[0].toString());
 ```
 
+## Parser options
+
+`WorldState.build(json, deps)` and `new WorldState(data, deps)` accept an optional dependency object:
+
+| Option | Description |
+| --- | --- |
+| `locale` | Locale used for translated names (default `'en'`). |
+| `logger` | Object with a `debug(message)` method. |
+| `now` | Function returning the current time in milliseconds; defaults to `Date.now`. |
+| `fetch` | Fetch implementation used for optional external job-reward lookups. |
+| `skipJobLookups` | Set to `true` to skip those optional lookups entirely. |
+| `kuvaData` / `sentientData` | Optional external mission and outpost data. |
+| `extensions` | Parsers applied after parsing; see below. |
+
+The raw payload that was parsed is available as a non-enumerable `raw` property on the `WorldState` object.
+
+### Extensions
+
+Each extension is `{ key, parse }`; `parse(data, deps)` receives the raw worldstate payload and returns the value assigned to `WorldState[key]`.
+
+```javascript
+const ws = await WorldStateParser(worldstateData, {
+  locale: 'en',
+  extensions: [
+    {
+      key: 'myValue',
+      parse: (data) => data.BuildLabel,
+    },
+  ],
+});
+
+console.log(ws.myValue);
+```
+
 ## Live version
 
 See the parser in action here:
