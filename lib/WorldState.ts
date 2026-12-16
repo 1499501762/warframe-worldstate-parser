@@ -160,9 +160,20 @@ export async function parseAsyncArray<
   return arr;
 }
 
+export interface RawNodeOverride extends BaseContentObject {
+  Node?: string;
+  Hide?: boolean;
+  Seed?: number;
+  LevelOverride?: string;
+  Faction?: string;
+  [key: string]: unknown;
+}
+
 export interface InitialWorldState {
   Time: number;
   BuildLabel: string;
+  WorldSeed?: string;
+  NodeOverrides?: RawNodeOverride[];
   Events: RawNews[];
   Goals: RawWorldEvent[];
   Alerts: RawAlert[];
@@ -208,6 +219,20 @@ export class WorldState {
    */
   @IsString()
   buildLabel: string;
+
+  /**
+   * World seed sent with the worldstate, when provided
+   */
+  @IsOptional()
+  @IsString()
+  worldSeed?: string;
+
+  /**
+   * Node overrides sent with the worldstate
+   */
+  @IsOptional()
+  @IsArray()
+  nodeOverrides?: RawNodeOverride[];
 
   /**
    * The in-game news
@@ -536,6 +561,10 @@ export class WorldState {
     this.timestamp = new Date(data.Time * 1000);
 
     this.buildLabel = data.BuildLabel;
+
+    this.worldSeed = data.WorldSeed;
+
+    this.nodeOverrides = data.NodeOverrides;
 
     this.news = parseArray(
       News,

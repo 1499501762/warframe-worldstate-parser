@@ -23,10 +23,10 @@ import { type BaseContentObject, WorldStateObject } from './WorldStateObject';
 export interface RawInvasion extends BaseContentObject {
   Node: string;
   LocTag: string;
-  DefenderMissionInfo: { faction: string };
+  DefenderMissionInfo: { faction: string; seed?: number };
   AttackerReward: RawReward;
   DefenderReward: RawReward;
-  AttackerMissionInfo: { faction: string };
+  AttackerMissionInfo: { faction: string; seed?: number };
   Activation: ContentTimestamp;
   Count: number;
   Goal: number;
@@ -51,6 +51,11 @@ export interface InvasionParticipant {
    *  Faction of this participant (always English)
    */
   factionKey: string;
+
+  /**
+   * Seed carried by this participant's mission info, if present
+   */
+  seed?: number;
 }
 
 /**
@@ -149,6 +154,7 @@ export class Invasion extends WorldStateObject {
         : undefined,
       faction: faction(data.DefenderMissionInfo.faction, locale),
       factionKey: faction(data.DefenderMissionInfo.faction, 'en'),
+      seed: data.DefenderMissionInfo.seed,
     };
 
     this.defender = {
@@ -157,6 +163,7 @@ export class Invasion extends WorldStateObject {
         : undefined,
       faction: faction(data.AttackerMissionInfo.faction, locale),
       factionKey: faction(data.AttackerMissionInfo.faction, 'en'),
+      seed: data.AttackerMissionInfo.seed,
     };
 
     this.vsInfestation = /infest/i.test(data.DefenderMissionInfo.faction);

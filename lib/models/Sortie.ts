@@ -1,5 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import wsData from 'warframe-worldstate-data';
 import {
   fromNow,
@@ -23,6 +29,7 @@ export interface RawSortie extends BaseContentObject {
   Variants?: RawSortieVariant[];
   Missions?: RawMission[];
   Boss: string;
+  Seed?: number;
 }
 
 /**
@@ -71,6 +78,13 @@ export class Sortie extends WorldStateObject {
   factionKey: string;
 
   /**
+   * Seed carried by the sortie entry, if present
+   */
+  @IsOptional()
+  @IsNumber()
+  seed?: number;
+
+  /**
    * @param data        The data for all daily sorties
    * @param deps        The dependencies object
    * @param deps.locale Locale to use for translations
@@ -102,6 +116,8 @@ export class Sortie extends WorldStateObject {
     this.faction = sortieFaction(data.Boss, locale);
 
     this.factionKey = sortieFaction(data.Boss, 'en');
+
+    this.seed = data.Seed;
   }
 
   /**

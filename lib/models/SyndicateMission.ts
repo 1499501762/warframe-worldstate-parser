@@ -1,5 +1,11 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import {
   fromNow,
   node,
@@ -16,6 +22,7 @@ export interface RawSyndicateMission extends BaseContentObject {
   Tag: string;
   Nodes: string[];
   Jobs: RawSyndicateJob[];
+  Seed?: number;
 }
 
 /**
@@ -53,6 +60,13 @@ export class SyndicateMission extends WorldStateObject {
   @ValidateNested({ each: true })
   @Type(() => SyndicateJob)
   jobs: SyndicateJob[];
+
+  /**
+   * Seed carried by the syndicate mission entry, if present
+   */
+  @IsOptional()
+  @IsNumber()
+  seed?: number;
 
   /**
    * Build a new SyndicateMission with async operations & data
@@ -93,6 +107,7 @@ export class SyndicateMission extends WorldStateObject {
     this.syndicateKey = syndicate(data.Tag, 'en');
     this.nodes = data.Nodes.map((n) => node(n, locale));
     this.jobs = [];
+    this.seed = data.Seed;
 
     this.id = `${this.expiry!.getTime()}${data.Tag}`;
   }

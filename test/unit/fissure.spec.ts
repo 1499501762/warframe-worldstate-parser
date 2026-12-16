@@ -15,4 +15,34 @@ describe('Fissure', () => {
       }).to.throw(TypeError);
     });
   });
+
+  describe('#region', () => {
+    const base = {
+      _id: { $id: 'fissure-test' },
+      Node: 'SolNode20',
+      MissionType: 'MT_EXTERMINATION',
+      Modifier: 'VoidT1',
+      Activation: { $date: { $numberLong: '1767225600000' } },
+      Expiry: { $date: { $numberLong: '1767229200000' } },
+    };
+
+    it('should expose the region, Tau flag and seed', () => {
+      const fissure = new Fissure(
+        { ...base, Region: 27, Seed: 123 } as RawFissure,
+        { locale: 'en' }
+      );
+      expect(fissure.region).to.equal(27);
+      expect(fissure.isTau).to.equal(true);
+      expect(fissure.seed).to.equal(123);
+    });
+
+    it('should default the Tau flag to false without a region', () => {
+      const fissure = new Fissure(base as unknown as RawFissure, {
+        locale: 'en',
+      });
+      expect(fissure.region).to.be.undefined;
+      expect(fissure.isTau).to.equal(false);
+      expect(fissure.seed).to.be.undefined;
+    });
+  });
 });
