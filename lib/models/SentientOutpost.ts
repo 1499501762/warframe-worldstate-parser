@@ -10,8 +10,8 @@ import type { Dependency } from '@/supporting';
 
 const duration = 1800;
 
-const sat = () => {
-  const now = Math.floor(Date.now() / 1000);
+const sat = (nowFn: () => number = Date.now) => {
+  const now = Math.floor(nowFn() / 1000);
   // One cycle = 3 hours
   const cycleSeconds = now % duration;
   // active range is after 30m and lasts for 30m
@@ -80,7 +80,7 @@ export class SentientOutpost {
    */
   constructor(
     sfn: string | number | undefined,
-    { locale, sentientData, logger }: Dependency
+    { locale, sentientData, logger, now }: Dependency
   ) {
     this.node = sfn || '000';
     const id = `CrewBattleNode${this.node}`;
@@ -93,7 +93,7 @@ export class SentientOutpost {
         type: nodeMissionType(id, locale),
       };
     }
-    ({ activation: this.activation, expiry: this.expiry } = sat());
+    ({ activation: this.activation, expiry: this.expiry } = sat(now));
     this.active = Boolean(this.mission);
     this.id = `${id}:${this.active}`;
 

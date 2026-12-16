@@ -35,6 +35,11 @@ export class CetusCycle extends WorldStateObject {
   #ec: CurrentCetusCycle;
 
   /**
+   * Clock used for time-based calculations
+   */
+  #now: () => number;
+
+  /**
    * Whether it's daytime
    */
   @IsBoolean()
@@ -60,11 +65,14 @@ export class CetusCycle extends WorldStateObject {
 
   /**
    * @param bountiesEndDate The end date for Ostron bounties
+   * @param now Clock used for time-based calculations
    */
-  constructor(bountiesEndDate: Date) {
+  constructor(bountiesEndDate: Date, now: () => number = Date.now) {
     super({ _id: { $oid: 'cetusCycle0' } });
 
     this.#bountiesEndDate = bountiesEndDate;
+
+    this.#now = now;
 
     this.#ec = this.getCurrentCetusCycle();
 
@@ -87,7 +95,7 @@ export class CetusCycle extends WorldStateObject {
    * Whether or not the event has expired
    */
   get expired(): boolean {
-    return fromNow(this.expiry!) < 0;
+    return fromNow(this.expiry!, this.#now) < 0;
   }
 
   /**
@@ -98,10 +106,10 @@ export class CetusCycle extends WorldStateObject {
   }
 
   private getCurrentCetusCycle(): CurrentCetusCycle {
-    const now = Date.now();
+    const now = this.#now();
     const bountiesClone = this.#bountiesEndDate;
     bountiesClone.setSeconds(0);
-    let millisLeft = fromNow(bountiesClone);
+    let millisLeft = fromNow(bountiesClone, this.#now);
     const secondsToNightEnd = Number((millisLeft / 1000).toFixed(0));
     const dayTime = secondsToNightEnd > nightTime;
 

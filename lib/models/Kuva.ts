@@ -46,12 +46,16 @@ const hash = (str: string) =>
  * @param locale locale to translate
  * @returns Split parsed data
  */
-const parse = (data: KuvaLogEntry[], locale: Locale) => {
+const parse = (
+  data: KuvaLogEntry[],
+  locale: Locale,
+  now: () => number = Date.now
+) => {
   const parsed: { kuva: ExternalMission[]; arbitration: ExternalMission } = {
     kuva: [],
     arbitration: {} as ExternalMission,
   };
-  const now = new Date();
+  const nowDate = new Date(now());
   if (!data) return undefined;
   data?.forEach?.((mission) => {
     const p: ExternalMission = {
@@ -69,13 +73,13 @@ const parse = (data: KuvaLogEntry[], locale: Locale) => {
     };
     truncateTime(p);
     p.id = hash(JSON.stringify(p));
-    p.expired = Date.now() - p.expiry.getTime() < 0;
+    p.expired = now() - p.expiry.getTime() < 0;
 
     if (
-      p.activation < now &&
-      now < p.expiry &&
-      new Date(p.activation.getTime() + HOURS_2) > now &&
-      new Date(p.expiry.getTime() - HOURS_2) < now
+      p.activation < nowDate &&
+      nowDate < p.expiry &&
+      new Date(p.activation.getTime() + HOURS_2) > nowDate &&
+      new Date(p.expiry.getTime() - HOURS_2) < nowDate
     ) {
       if (mission.missiontype === 'EliteAlertMission') {
         // if the diff is less than 2 hours?
@@ -109,11 +113,11 @@ export class Kuva {
   @Type(() => ExternalMission)
   arbitration?: ExternalMission;
 
-  constructor({ kuvaData, locale, logger }: Dependency) {
+  constructor({ kuvaData, locale, logger, now }: Dependency) {
     if (!kuvaData) {
       logger?.debug('No defined kuva data, skipping data');
     } else {
-      const parsed = parse(kuvaData, locale);
+      const parsed = parse(kuvaData, locale, now);
 
       this.kuva = parsed?.kuva;
       this.arbitration = parsed?.arbitration;

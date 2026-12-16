@@ -23,6 +23,11 @@ export interface Dependency {
   logger?: { debug: (message: string) => void };
 
   /**
+   * Clock used for time-based calculations; defaults to Date.now
+   */
+  now?: () => number;
+
+  /**
    * Sentint Data for parsing
    */
   sentientData?: { start: number; end: number };

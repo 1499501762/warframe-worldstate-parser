@@ -44,18 +44,18 @@ export interface EarthCycleType {
  * Get the current Earth Day/Night Cycle
  * @returns {EarthCycle} The current Earth Day/Night Cycle
  */
-function getCurrentEarthCycle(): EarthCycleType {
-  const now = Date.now();
-  const cycleSeconds = Math.floor(now / 1000) % 28800; // One cycle = 8 hours = 28800 seconds
+function getCurrentEarthCycle(now: () => number = Date.now): EarthCycleType {
+  const nowMs = now();
+  const cycleSeconds = Math.floor(nowMs / 1000) % 28800; // One cycle = 8 hours = 28800 seconds
   const dayTime = cycleSeconds < 14400;
 
   let secondsLeft = 14400 - (cycleSeconds % 14400);
   const millisLeft = secondsLeft * 1000;
-  const expiry = new Date(now + secondsLeft * 1000);
+  const expiry = new Date(nowMs + secondsLeft * 1000);
 
   const minutesCoef = 1000 * 60;
   const rounded = new Date(
-    Math.round((now + millisLeft) / minutesCoef) * minutesCoef
+    Math.round((nowMs + millisLeft) / minutesCoef) * minutesCoef
   );
 
   const timePieces = [];
@@ -85,7 +85,12 @@ function getCurrentEarthCycle(): EarthCycleType {
  * @augments {WorldStateObject}
  */
 export class EarthCycle extends WorldStateObject {
-  #ec = getCurrentEarthCycle();
+  #ec: EarthCycleType;
+
+  /**
+   * Clock used for time-based calculations
+   */
+  #now: () => number;
 
   /**
    * Whether or not this it's daytime
@@ -105,8 +110,11 @@ export class EarthCycle extends WorldStateObject {
   @IsString()
   timeLeft: string;
 
-  constructor() {
+  constructor(now: () => number = Date.now) {
     super({ _id: { $oid: 'earthCycle0' } });
+
+    this.#now = now;
+    this.#ec = getCurrentEarthCycle(now);
 
     this.expiry = this.#ec.expiry;
 
@@ -126,6 +134,6 @@ export class EarthCycle extends WorldStateObject {
    * @returns {boolean} Whether or not the event has expired
    */
   get expired(): boolean {
-    return fromNow(this.expiry!) < 0;
+    return fromNow(this.expiry!, this.#now) < 0;
   }
 }

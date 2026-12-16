@@ -10,16 +10,19 @@ const stateTime = 7200;
 
 const states = ['sorrow', 'fear', 'joy', 'anger', 'envy'];
 
-const getStageInfo = (): {
+const getStageInfo = (
+  now: () => number = Date.now
+): {
   state: string;
   expiry: Date;
   activation: Date;
 } => {
-  const cycleDelta = (Math.floor(Date.now() / 1000) - 52) % cycleTime;
+  const nowMs = now();
+  const cycleDelta = (Math.floor(nowMs / 1000) - 52) % cycleTime;
   const stateInd = Math.floor(cycleDelta / stateTime);
   const stateDelta = cycleDelta % stateTime;
   const untilNext = stateTime - stateDelta;
-  const expiry = new Date(Date.now() + untilNext * 1000);
+  const expiry = new Date(nowMs + untilNext * 1000);
   expiry.setSeconds(0);
   expiry.setMilliseconds(0);
   const activation = new Date(expiry.getTime() - stateTime * 1000);
@@ -53,10 +56,11 @@ export class DuviriCycle extends WorldStateObject {
 
   /**
    * @param duviriChoices The current circuit choices
+   * @param now Clock used for time-based calculations
    */
-  constructor(duviriChoices: DuviriChoice[]) {
+  constructor(duviriChoices: DuviriChoice[], now: () => number = Date.now) {
     super({ _id: { $oid: 'duviriCycle0' } });
-    const { activation, expiry, state } = getStageInfo();
+    const { activation, expiry, state } = getStageInfo(now);
 
     this.activation = activation;
     this.expiry = expiry;

@@ -35,8 +35,9 @@ interface CurrnetCycle {
  * Get the current cycle state for Orb Vallis
  * @returns current cycle state
  */
-function getCurrentCycle(): CurrnetCycle {
-  const sinceLast = (Date.now() - lStart.getTime()) % loopTime;
+function getCurrentCycle(now: () => number = Date.now): CurrnetCycle {
+  const nowMs = now();
+  const sinceLast = (nowMs - lStart.getTime()) % loopTime;
   const toNextFull = loopTime - sinceLast;
   let state = 'cold';
   if (toNextFull > coldTime) {
@@ -48,9 +49,9 @@ function getCurrentCycle(): CurrnetCycle {
   } else {
     toNextMinor = toNextFull - coldTime;
   }
-  const milliAtNext = Date.now() + toNextMinor;
+  const milliAtNext = nowMs + toNextMinor;
   const milliAtPrev =
-    Date.now() + toNextFull - (state === 'warm' ? loopTime : coldTime);
+    nowMs + toNextFull - (state === 'warm' ? loopTime : coldTime);
   const timeAtPrevious = new Date(milliAtPrev);
   timeAtPrevious.setSeconds(0);
 
@@ -83,10 +84,19 @@ export class VallisCycle extends WorldStateObject {
   /**
    * The current cetus cycle, for calculating the other fields
    */
-  #ec = getCurrentCycle();
+  #ec: CurrnetCycle;
 
-  constructor() {
+  /**
+   * Clock used for time-based calculations
+   */
+  #now: () => number;
+
+  constructor(now: () => number = Date.now) {
     super({ _id: { $oid: 'vallisCycle0' } });
+
+    this.#now = now;
+    this.#ec = getCurrentCycle(now);
+
     this.id = `vallisCycle${this.#ec.timeAtPrevious.getTime()}`;
     this.activation = this.#ec.timeAtPrevious;
     this.expiry = this.#ec.timeAtNext;
@@ -99,7 +109,7 @@ export class VallisCycle extends WorldStateObject {
    * Whether this event has expired
    */
   get expired(): boolean {
-    return fromNow(this.expiry!) < 0;
+    return fromNow(this.expiry!, this.#now) < 0;
   }
 
   /**

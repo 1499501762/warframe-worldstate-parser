@@ -12,8 +12,8 @@ const monday = 1;
 /**
  * Gets the first day of the week
  */
-function getFirstDayOfWeek(): Date {
-  const resultDate = new Date();
+function getFirstDayOfWeek(now: () => number = Date.now): Date {
+  const resultDate = new Date(now());
   /* istanbul ignore next */
   const offset =
     resultDate.getUTCDay() === 0 ? 6 : resultDate.getUTCDay() - monday;
@@ -28,8 +28,8 @@ function getFirstDayOfWeek(): Date {
 /**
  * Get the last day of the week
  */
-function getLastDayOfWeek(): Date {
-  const last = new Date(getFirstDayOfWeek());
+function getLastDayOfWeek(now: () => number = Date.now): Date {
+  const last = new Date(getFirstDayOfWeek(now));
   last.setUTCDate(last.getUTCDate() + 6);
   last.setUTCHours(23);
   last.setUTCMinutes(59);
@@ -41,8 +41,8 @@ function getLastDayOfWeek(): Date {
 /**
  * When was the start of the day
  */
-function getStartOfDay(): Date {
-  const today = new Date();
+function getStartOfDay(now: () => number = Date.now): Date {
+  const today = new Date(now());
   today.setUTCHours(0);
   today.setUTCMinutes(0);
   today.setUTCSeconds(0);
@@ -53,8 +53,8 @@ function getStartOfDay(): Date {
 /**
  * When was the end of the day
  */
-function getEndOfDay(): Date {
-  const last = new Date();
+function getEndOfDay(now: () => number = Date.now): Date {
+  const last = new Date(now());
   last.setUTCHours(23);
   last.setUTCMinutes(59);
   last.setUTCSeconds(59);
@@ -130,8 +130,15 @@ export class SteelPathOfferings {
   @IsObject()
   incursions: Incursion;
 
-  constructor({ locale }: { locale: Locale }) {
-    const sSinceStart = (Date.now() - start.getTime()) / 1000;
+  constructor({
+    locale,
+    now = Date.now,
+  }: {
+    locale: Locale;
+    now?: () => number;
+  }) {
+    const nowMs = now();
+    const sSinceStart = (nowMs - start.getTime()) / 1000;
     const eightWeeks = 4838400;
     const sevenDays = 604800;
 
@@ -139,19 +146,19 @@ export class SteelPathOfferings {
 
     this.currentReward = steelPath(locale).rotation[ind];
 
-    this.activation = getFirstDayOfWeek();
+    this.activation = getFirstDayOfWeek(now);
 
-    this.expiry = getLastDayOfWeek();
+    this.expiry = getLastDayOfWeek(now);
 
-    this.remaining = timeDeltaToString(this.expiry.getTime() - Date.now());
+    this.remaining = timeDeltaToString(this.expiry.getTime() - nowMs);
 
     this.rotation = steelPath(locale).rotation;
     this.evergreens = steelPath(locale).evergreen;
 
     this.incursions = {
-      id: `spi:${getStartOfDay().getTime()}`,
-      activation: getStartOfDay(),
-      expiry: getEndOfDay(),
+      id: `spi:${getStartOfDay(now).getTime()}`,
+      activation: getStartOfDay(now),
+      expiry: getEndOfDay(now),
     };
   }
 }

@@ -53,12 +53,19 @@ export class ZarimanCycle extends WorldStateObject {
   #bountiesEndDate: Date;
 
   /**
-   * @param {Date} bountiesEndDate The current Zariman cycle expiry
+   * Clock used for time-based calculations
    */
-  constructor(bountiesEndDate: Date) {
+  #now: () => number;
+
+  /**
+   * @param {Date} bountiesEndDate The current Zariman cycle expiry
+   * @param now Clock used for time-based calculations
+   */
+  constructor(bountiesEndDate: Date, now: () => number = Date.now) {
     super({ _id: { $oid: 'zarimanCycle0' } });
 
     this.#bountiesEndDate = bountiesEndDate;
+    this.#now = now;
     this.#ec = this.getCurrentZarimanCycle();
     this.expiry = this.#ec.expiry;
     this.activation = new Date(this.#ec.start);
@@ -76,15 +83,15 @@ export class ZarimanCycle extends WorldStateObject {
    * Whether this is expired
    */
   get expired(): boolean {
-    return this.expiry ? fromNow(this.expiry) < 0 : true;
+    return this.expiry ? fromNow(this.expiry, this.#now) < 0 : true;
   }
 
   getCurrentZarimanCycle(): CurrentZarimanCycle {
-    const now = Date.now();
+    const now = this.#now();
     // determine if it is corpus cycle or grineer cycle based on bounty end time
     // we subtract 5000 millis (5 seconds) to ensure the corpus/grineer calculation is correct
     const bountiesClone = this.#bountiesEndDate.getTime() - 5000;
-    const millisLeft = fromNow(new Date(bountiesClone));
+    const millisLeft = fromNow(new Date(bountiesClone), this.#now);
     // the following line is a modulus operation
     // this ensures that our calculation is correct if bountiesClone is before corpusTimeMillis
     // if you really care, read https://torstencurdt.com/tech/posts/modulo-of-negative-numbers/

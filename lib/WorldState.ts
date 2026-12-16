@@ -589,7 +589,7 @@ export class WorldState {
       deps
     );
 
-    this.earthCycle = new EarthCycle();
+    this.earthCycle = new EarthCycle(deps.now);
 
     // bounties are 2.5 hours regardless of faction, so this can be reused
     const cetusSynd = safeArray<RawSyndicateMission>(
@@ -599,11 +599,11 @@ export class WorldState {
       cetusSynd.length > 0 ? cetusSynd[0].Expiry : { $date: { $numberLong: 0 } }
     );
 
-    this.cetusCycle = new CetusCycle(bountyEnd);
+    this.cetusCycle = new CetusCycle(bountyEnd, deps.now);
 
     this.cambionCycle = new CambionCycle(this.cetusCycle);
 
-    this.zarimanCycle = new ZarimanCycle(bountyEnd);
+    this.zarimanCycle = new ZarimanCycle(bountyEnd, deps.now);
 
     // this.midrathCycle = new MidrathCycle();
 
@@ -613,7 +613,7 @@ export class WorldState {
 
     this.constructionProgress = new ConstructionProgress(data.ProjectPct);
 
-    this.vallisCycle = new VallisCycle();
+    this.vallisCycle = new VallisCycle(deps.now);
 
     if (data.SeasonInfo) {
       this.nightwave = new Nightwave(data.SeasonInfo, deps);
@@ -652,7 +652,7 @@ export class WorldState {
       data.EndlessXpSchedule?.[0]?.CategoryChoices
     );
     const choices = parseArray(DuviriChoice, rawChoices, deps);
-    this.duviriCycle = new DuviriCycle(choices);
+    this.duviriCycle = new DuviriCycle(choices, deps.now);
 
     [this.calendar] = parseArray(Calendar, data.KnownCalendarSeasons, deps);
 
