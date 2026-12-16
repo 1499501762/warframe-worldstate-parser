@@ -1,7 +1,11 @@
 import { IsArray, IsInt, IsOptional, IsString, Min } from 'class-validator';
 import { languageString } from 'warframe-worldstate-data/utilities';
 
-import { type Dependency, fetchProxy as fetch } from '@/supporting';
+import {
+  type Dependency,
+  type DependencyFetch,
+  fetchProxy,
+} from '@/supporting';
 
 import { type Identifier, WorldStateObject } from './WorldStateObject';
 
@@ -111,12 +115,13 @@ const pendingSearches = new Map<string, Promise<GroupedDrops | undefined>>();
 const searchDrops = (
   url: string,
   location: string,
-  logger: Dependency['logger']
+  logger: Dependency['logger'],
+  fetcher: DependencyFetch = fetchProxy
 ): Promise<GroupedDrops | undefined> => {
   const pending = pendingSearches.get(url);
   if (pending) return pending;
 
-  const request = fetch(url)
+  const request = fetcher(url)
     .then(async (res) => {
       if (!res.ok) {
         logger?.debug(
@@ -154,7 +159,8 @@ const getBountyRewards = async (
   i18n: string,
   raw: RawSyndicateJob,
   isVault?: boolean,
-  logger: Dependency['logger'] = console
+  logger: Dependency['logger'] = console,
+  fetcher: DependencyFetch = fetchProxy
 ): Promise<BountyRewardsResult> => {
   let location: string | undefined;
   let locationWRot: string | undefined;
@@ -166,7 +172,7 @@ const getBountyRewards = async (
     ({ location, locationWRot } = determineLocation(i18n, raw, isVault));
   }
   const url = `${apiBase}/drops/search/${encodeURIComponent(location!)}?grouped_by=location`;
-  const reply = await searchDrops(url, location!, logger);
+  const reply = await searchDrops(url, location!, logger, fetcher);
   const pool = reply?.[locationWRot];
   if (!pool) {
     // Only a genuine key mismatch when the request itself succeeded;
@@ -286,11 +292,17 @@ export class SyndicateJob extends WorldStateObject {
     deps: Dependency
   ): Promise<SyndicateJob> {
     const job = new SyndicateJob(data, expiry, deps);
+    if (deps.skipJobLookups) {
+      job.rewardPool = [];
+      job.rewardPoolDrops = [];
+      return job;
+    }
     const result = await getBountyRewards(
       data.rewards,
       data,
       data.isVault,
-      deps.logger
+      deps.logger,
+      deps.fetch
     );
     if (result.kind === 'messages') {
       job.rewardPool = result.messages;

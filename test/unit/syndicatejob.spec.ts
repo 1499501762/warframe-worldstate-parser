@@ -211,5 +211,35 @@ describe('SyndicateJob', () => {
       );
       expect(fetchStub.callCount).to.equal(2);
     });
+
+    it('should skip external lookups when skipJobLookups is set', async () => {
+      const lookup = sinon.stub(globalThis, 'fetch');
+      const job = await SyndicateJob.build(
+        TierATableABounty as RawSyndicateJob,
+        new Date(),
+        { locale, logger, skipJobLookups: true }
+      );
+      expect(job.rewardPool).to.deep.equal([]);
+      expect(job.rewardPoolDrops).to.deep.equal([]);
+      expect(lookup.callCount).to.equal(0);
+    });
+
+    it('should use the injected fetch implementation', async () => {
+      const calls: string[] = [];
+      const job = await SyndicateJob.build(
+        TierATableABounty as RawSyndicateJob,
+        new Date(),
+        {
+          locale,
+          logger,
+          fetch: async (url) => {
+            calls.push(url);
+            return { ok: true, status: 200, json: async () => cetusPool };
+          },
+        }
+      );
+      expect(calls).to.have.length(1);
+      expect(job.rewardPool).to.deep.equal(['100X Oxium', 'Redirection']);
+    });
   });
 });

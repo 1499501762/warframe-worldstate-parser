@@ -4,6 +4,20 @@ import type { SortieData } from 'warframe-worldstate-data/types';
 import type { KuvaLogEntry } from './KuvaLogEntry';
 
 /**
+ * Minimal response shape used by optional external lookups.
+ */
+export interface DependencyFetchResponse {
+  ok: boolean;
+  status: number;
+  json: () => Promise<unknown>;
+}
+
+/**
+ * Fetch implementation for optional external lookups.
+ */
+export type DependencyFetch = (url: string) => Promise<DependencyFetchResponse>;
+
+/**
  * Dependency Object
  */
 export interface Dependency {
@@ -26,6 +40,16 @@ export interface Dependency {
    * Clock used for time-based calculations; defaults to Date.now
    */
   now?: () => number;
+
+  /**
+   * Fetch implementation used for optional external lookups.
+   */
+  fetch?: DependencyFetch;
+
+  /**
+   * Skip optional external job-reward lookups while parsing.
+   */
+  skipJobLookups?: boolean;
 
   /**
    * Sentint Data for parsing
