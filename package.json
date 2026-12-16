@@ -40,6 +40,7 @@
     "build:docs": "typedoc",
     "lint": "biome check",
     "lint:fix": "biome check --write",
+    "gate:content": "node scripts/content-gate.mjs --all",
     "prepare": "husky",
     "prepublishOnly": "npm run build && npm_config_yes=true npx clean-package",
     "printcov": "c8 report",
