@@ -1,4 +1,4 @@
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 import {
   insist,
   missionType,
@@ -13,6 +13,7 @@ export interface RawSortieVariant {
   missionType: string;
   modifierType: string;
   node: string;
+  tileset?: string;
 }
 
 /**
@@ -57,6 +58,13 @@ export class SortieVariant {
   nodeKey: string;
 
   /**
+   * The tileset where the variant takes place
+   */
+  @IsOptional()
+  @IsString()
+  tileset?: string;
+
+  /**
    * Make the SortieVariant
    * @param data Sortie variant data
    * @param deps Dependencies
@@ -79,5 +87,7 @@ export class SortieVariant {
     this.node = node(data.node, locale);
 
     this.nodeKey = node(data.node, 'en');
+
+    this.tileset = data.tileset;
   }
 }
