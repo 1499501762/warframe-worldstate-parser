@@ -13,8 +13,8 @@ import { Kinepage } from './Kinepage';
 import { SentientOutpost } from './SentientOutpost';
 
 export interface InitialTmp {
-  sfn: number;
-  pgr: { [k: string]: string | number };
+  sfn?: number;
+  pgr?: { [k: string]: string | number };
   fbst?: { a: number; e: number; n: number };
   QTCCFloofCount?: number;
   QTCCFloofLimit?: number;
@@ -63,12 +63,26 @@ export class Tmp {
   @Type(() => QuestProgress)
   questToConquerCancer?: QuestProgress;
 
-  constructor(json: string, deps: Dependency = { locale: 'en' }) {
-    const tmp: InitialTmp = JSON.parse(json);
+  constructor(
+    json: string | undefined,
+    deps: Dependency = { locale: 'en' },
+    fallbackTime = 0
+  ) {
+    let tmp: InitialTmp = {};
+    if (json) {
+      try {
+        tmp = JSON.parse(json) as InitialTmp;
+      } catch {
+        tmp = {};
+      }
+    }
 
     this.sentientOutposts = new SentientOutpost(tmp.sfn, deps);
 
-    this.kinepage = new Kinepage(tmp.pgr, deps.locale);
+    this.kinepage = new Kinepage(
+      tmp.pgr ?? { ts: fallbackTime, en: '' },
+      deps.locale
+    );
 
     if (tmp.fbst) {
       const toDate = (ms: number) => new Date(ms * 1000);

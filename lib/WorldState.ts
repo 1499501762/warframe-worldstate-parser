@@ -669,7 +669,7 @@ export class WorldState {
       sentientOutposts: this.sentientOutposts,
       faceoffBonus: this.faceoffBonus,
       questToConquerCancer: this.questToConquerCancer,
-    } = new Tmp(data.Tmp, deps));
+    } = new Tmp(data.Tmp, deps, data.Time));
 
     const clanWeeklyInitiative = parseArray(
       ClanInitiativeRewards,
