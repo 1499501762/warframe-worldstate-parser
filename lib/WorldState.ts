@@ -73,7 +73,9 @@ import {
   type Dependency,
   DuviriChoice,
   ExternalMission,
+  fetchVendorRotations,
   type RawChoice,
+  type VendorRotationData,
 } from '@/supporting';
 
 const { sortie } = wsData;
@@ -233,6 +235,11 @@ export class WorldState {
   @IsOptional()
   @IsArray()
   nodeOverrides?: RawNodeOverride[];
+
+  /**
+   * Current Tenet and Coda vendor rotations, when supplied or requested
+   */
+  vendorRotations?: VendorRotationData;
 
   /**
    * The raw worldstate payload this object was parsed from (not enumerable)
@@ -554,6 +561,21 @@ export class WorldState {
       RawSyndicateMission
     >(SyndicateMission, data.SyndicateMissions, deps, 'syndicate');
 
+    if (!ws.vendorRotations && deps.fetchVendorRotations) {
+      try {
+        ws.vendorRotations = await fetchVendorRotations({
+          fetch: deps.fetch,
+          baseUrl: deps.vendorRotationBaseUrl,
+          now: deps.now,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        (deps.logger ?? console).debug(
+          `Failed to fetch vendor rotations: ${message}`
+        );
+      }
+    }
+
     return ws;
   }
 
@@ -581,6 +603,8 @@ export class WorldState {
     this.worldSeed = data.WorldSeed;
 
     this.nodeOverrides = data.NodeOverrides;
+
+    this.vendorRotations = deps.vendorRotations;
 
     this.news = parseArray(
       News,

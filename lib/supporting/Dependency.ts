@@ -2,6 +2,7 @@ import type { Locale } from 'warframe-worldstate-data';
 import type { SortieData } from 'warframe-worldstate-data/types';
 
 import type { KuvaLogEntry } from './KuvaLogEntry';
+import type { VendorRotationData } from './VendorRotation';
 import type { WorldStateExtension } from './WorldStateExtension';
 
 /**
@@ -56,6 +57,21 @@ export interface Dependency {
    * Skip optional external job-reward lookups while parsing.
    */
   skipJobLookups?: boolean;
+
+  /**
+   * Pre-fetched Tenet and Coda vendor rotations to attach to the WorldState.
+   */
+  vendorRotations?: VendorRotationData;
+
+  /**
+   * Fetch vendor rotations while building a WorldState.
+   */
+  fetchVendorRotations?: boolean;
+
+  /**
+   * Base URL that serves the vendor rotation JSON files.
+   */
+  vendorRotationBaseUrl?: string;
 
   /**
    * Custom parsers applied after the built-in parsing.

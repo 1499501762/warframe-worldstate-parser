@@ -6,4 +6,5 @@ export * from './ImgCdn';
 export * from './KuvaLogEntry';
 export * from './RewardData';
 export * from './RewardTypes';
+export * from './VendorRotation';
 export * from './WorldStateExtension';

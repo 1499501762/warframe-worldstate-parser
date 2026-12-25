@@ -45,6 +45,9 @@ console.log(ws.alerts[0].toString());
 | `fetch` | Fetch implementation used for optional external job-reward lookups. |
 | `apiBaseUrl` | Base URL for the drops API used by those lookups. |
 | `skipJobLookups` | Set to `true` to skip those optional lookups entirely. |
+| `vendorRotations` | Pre-fetched Tenet/Coda rotation data (the result of `fetchVendorRotations()`) attached to the parsed result. |
+| `fetchVendorRotations` | Set to `true` to fetch the vendor rotations during `WorldState.build`. |
+| `vendorRotationBaseUrl` | Base URL for the vendor rotation JSON files. |
 | `kuvaData` / `sentientData` | Optional external mission and outpost data. |
 | `extensions` | Parsers applied after parsing; see below. |
 
@@ -67,6 +70,35 @@ const ws = await WorldStateParser(worldstateData, {
 
 console.log(ws.myValue);
 ```
+
+### Vendor rotations
+
+Tenet and Coda weapon-store rotations come from a separate data source:
+`https://1499501762.github.io/warframe-vendor-rotation-public/api/vendor/tenet.json`
+and `https://1499501762.github.io/warframe-vendor-rotation-public/api/vendor/coda.json`.
+Both rotate every 4 days at 00:00 UTC, but Tenet follows the 2015-12-03 epoch
+while Coda follows the 2025-03-18 epoch; Coda alternates batches A and B on
+each boundary. Each document's `expires_at_ms` is the end of the current
+rotation.
+
+`fetchVendorRotations()` fetches and validates both documents through the
+injected fetch implementation and returns `{ tenet, coda }`. Pass
+`fetchVendorRotations: true` to let `WorldState.build` perform that fetch, or
+pass an already fetched object as `vendorRotations`.
+
+```javascript
+const ws = await WorldStateParser(worldstateData, {
+  locale: 'en',
+  fetchVendorRotations: true,
+});
+
+console.log(ws.vendorRotations?.tenet.offers);
+console.log(ws.vendorRotations?.coda.batch);
+```
+
+Each rotation exposes `expiresAt`, `expiresAtMs`, `expired`, `offers`
+(`{ name, element, bonus, percent }`), and, for Coda, `batch`. Fetch failures
+are logged through `logger` and leave `vendorRotations` undefined.
 
 ## Live version
 
