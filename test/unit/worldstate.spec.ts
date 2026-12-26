@@ -128,6 +128,33 @@ describe('WorldState extensions', () => {
         )
     ).to.not.throw();
   });
+
+  it('should expose all weekly vault bonus reward weeks sorted by week', () => {
+    const worldState = new WorldState(
+      {
+        ...minimalRaw,
+        WeeklyVaultBonusRewards: [
+          {
+            WeekCount: 12,
+            BonusRegion: '/Lotus/Language/Locations/Mercury',
+            Rewards: [],
+          },
+          {
+            WeekCount: 11,
+            BonusRegion: '/Lotus/Language/Locations/Eris',
+            Rewards: [],
+          },
+        ],
+      } as unknown as InitialWorldState,
+      { locale: 'en', logger: { debug: () => {} } }
+    );
+
+    expect(
+      worldState.weeklyVaultBonusRewards?.map((week) => week.week)
+    ).to.deep.equal([11, 12]);
+    expect(worldState.clanWeeklyInitiative?.week).to.equal(11);
+    expect(worldState.weeklyVaultBonusRewards?.[0].rewards).to.deep.equal([]);
+  });
 });
 
 describe('WorldStateObject', () => {

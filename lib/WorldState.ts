@@ -532,6 +532,15 @@ export class WorldState {
   clanWeeklyInitiative?: ClanInitiativeRewards;
 
   /**
+   * All clan weekly vault bonus reward entries, sorted by week
+   */
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => ClanInitiativeRewards)
+  weeklyVaultBonusRewards?: ClanInitiativeRewards[];
+
+  /**
    * Generates the worldstate json as a string into usable objects
    */
   static async build(
@@ -744,8 +753,9 @@ export class WorldState {
       ClanInitiativeRewards,
       data.WeeklyVaultBonusRewards,
       deps
-    );
+    ).sort((a, b) => a.week - b.week);
 
+    this.weeklyVaultBonusRewards = clanWeeklyInitiative;
     this.clanWeeklyInitiative = clanWeeklyInitiative?.[0];
 
     for (const extension of deps.extensions ?? []) {
